@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.stillday.RulesTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T17:49:21" hostname="f860aa75a8bc" time="0.032">
+  <properties/>
+  <testcase name="monotonic" classname="app.stillday.RulesTest" time="0.009"/>
+  <testcase name="pooled" classname="app.stillday.RulesTest" time="0.002"/>
+  <testcase name="overnight" classname="app.stillday.RulesTest" time="0.002"/>
+  <testcase name="holdWins" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="reblocksOnExpiry" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="emergencyWins" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="cutoffWhileOpen" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="allowance" classname="app.stillday.RulesTest" time="0.015"/>
+  <testcase name="sessions" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="daytime" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="unrelatedAppAlwaysOpen" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="focusWins" classname="app.stillday.RulesTest" time="0.0"/>
+  <testcase name="roundedTimer" classname="app.stillday.RulesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
