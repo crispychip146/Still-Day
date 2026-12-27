@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.stillday.PowerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-26T09:36:13" hostname="c40db0f6b36e" time="0.022">
+  <properties/>
+  <testcase name="noIdlePolling" classname="app.stillday.PowerTest" time="0.005"/>
+  <testcase name="avoidsTightLoops" classname="app.stillday.PowerTest" time="0.002"/>
+  <testcase name="countdownStaysLive" classname="app.stillday.PowerTest" time="0.001"/>
+  <testcase name="earliestDeadlineWins" classname="app.stillday.PowerTest" time="0.007"/>
+  <testcase name="ordinaryChecksAreSpaced" classname="app.stillday.PowerTest" time="0.0"/>
+  <testcase name="powerSavingOverridesFast" classname="app.stillday.PowerTest" time="0.0"/>
+  <testcase name="budgetAndPassTiming" classname="app.stillday.PowerTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

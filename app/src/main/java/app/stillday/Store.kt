@@ -16,7 +16,7 @@ val db = staticCompositionLocalOf<Store> { error("Missing store") }
 fun Context.choices(): Map<String,String> {
     val pm=packageManager
     fun query(cat:String)=pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(cat),0)
-    val excluded=mutableSetOf(packageName,"com.android.settings","com.android.systemui","com.android.phone",
+    val excluded=mutableSetOf(packageName,"app.stillday","app.stillday.alpha","com.android.settings","com.android.systemui","com.android.phone",
         "com.android.emergency","com.android.server.telecom","com.android.permissioncontroller",
         "com.google.android.permissioncontroller","com.android.dialer","com.google.android.dialer")
     excluded.addAll(query(Intent.CATEGORY_HOME).map{it.activityInfo.packageName})

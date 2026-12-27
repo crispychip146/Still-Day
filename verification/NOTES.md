@@ -1,35 +1,33 @@
-# Verification notes
+# Stillday Alpha 0.2.0 verification
 
-## Signed APK
+## Build and package
 
-The non-debug release build completed with R8 and Android release lint. A repeat build succeeded with Gradle offline after dependencies were cached. The APK has a valid APK Signature Scheme v3 test signature. Android build tools confirmed 16 KB alignment and no Internet permission. Package checks, APK checksum and the embedded model hash are in package.txt. The extra version 4 signature file is unnecessary for a normal installation. The 13 JVM rule tests passed.
+The release build, R8 optimization and release lint succeeded with Gradle 8.11.1, AGP 8.9.2, Kotlin 2.1.10, JDK 17 and Android SDK 35. The 13 existing tests and seven new tests passed. The XML files contain individual results. The package has a test signature, 16 KB native-library page alignment, a 32-byte aligned model and no Internet permission. See package.txt for hashes and package details.
 
-## Android 11 test environment
+The final release was aligned before signing with alignment preservation enabled. Its model asset matched the original SHA-256, and the packaged arm64-v8a and x86_64 libraries matched the two builds in app/src/main/jniLibs. The GGUF is uncompressed. A clean install no longer extracts the 219,312,832-byte model into private storage. Android itself may still use additional space for installation and optimization.
 
-These are actual screenshots from the debug build, tested on a disposable x86_64 Android 11 emulator without hardware acceleration. They predate final contrast, spacing and persistence adjustments. The release APK was checked separately. These are functional tests, not measurements of midrange phone performance.
+## Power and scheduling
 
-1. Opened Today, navigated to Limits and the app picker, and confirmed launchable apps were listed. See screens/day.png and screens/picker.png.
-2. Seeded the test app's private settings on the emulator with a 2-minute Clock rule and 116 seconds of existing use. Enabled the accessibility service via the emulator test shell. This bypassed manual permission setup for the automated test. No setup or rules are preloaded in the distributed app.
-3. Launched Clock. Stillday covered it at 120,301 ms of recorded time. The accessibility service reported window-state events only and zero content retrieval capabilities. See screens/blocked.png.
-4. Tapped Check in, typed a reason and requested one minute. A ticket appeared while the model process started. The model file was extracted successfully. See screens/checkin.png and screens/ticket.png.
-5. Dragged the ticket down. The system brought Clock to the foreground. The app recorded one pass, one extra minute and an expiry time. See screens/granted.png.
-6. Left Clock open. When the pass expired, the foreground window was Stillday limit again and the stop count rose from one to two. See screens/expiry.png. The pass runs on elapsed time and includes the time taken to reopen the target.
+The scheduler tests advance simulated time to the next deadline. A two-minute budget and one-minute pass each expire at the expected instant. A continuous three-minute test requires 18 scheduled checks instead of 180 one-second checks. This is a timer simulation. Real windows, clock boundaries, focus or hold countdowns and the Android scheduler may change this count. It does not establish a percentage of battery saved. No actual phone or power monitor was connected.
 
-## Native model checks
+## Local AI
 
-The desktop test used the same quantized model and C++ generation path. Its three inputs concerned finding school photos, stopping scrolling before bed, and procrastinating on math homework. See desktop-samples.txt for the unedited results. In a separate exploratory test, the small model classified several short intentions incorrectly. The shipped flow asks users to choose their intent and relies on explicit rules for eligibility. Generated coaching text never grants or removes access.
+A desktop JNI harness compiled the same generation code for Linux x86_64, passed in the signed APK file descriptor and asset offset, and counted native callbacks. Both runs completed with five progressive callbacks. The recorded stats in jni.txt are input token count, output token count, model load milliseconds, first token milliseconds, total generation milliseconds and mapped flag. They exclude Android UI and IPC. Model data was memory mapped in both calls. The second call reused the weights.
 
-## Still to validate on real phones
+The separate desktop.txt comparison uses four launches per version in alternating order with the same representative prompt. The number following the version is total wall time in milliseconds. The native program reads a standalone file in these runs. Median cold times were about 516 ms for the old code and 505 ms for this version. This small difference is within the observed variation. These runs do not establish faster cold inference on a phone.
 
-- First-run activation on current Android versions, including vendor settings and battery optimizations
-- ARM64 inference latency, peak memory and repeated prompt temperature
-- Multi-window behavior, screen-off transitions, reboots, midnight and time zone changes
-- App store policy review, device accessibility and long-run reliability
+On the software-only Android 11 x86_64 emulator the separate native command-line benchmark was stopped after 279 seconds without a completed reply. Android System UI was also reporting unresponsive processes. The Android benchmark cannot establish phone speed. Stillday retains a 45-second initial text timeout, a separate 30-second completion window after first text and optional check-in tips. Model quality varies. Verify native performance on the target ARM phone with Coach → Test this phone.
 
-## Reproducibility
+## Manual checks for a physical device
 
-The source revision in rebuild-native.sh was checked against all 5,345 files in the llama.cpp source archive used for compilation. The two packaged native libraries, two licenses and GGUF model matched their build inputs byte for byte. The source ZIP includes prebuilt libraries and model retrieval scripts.
+1. Pause the old Stillday monitoring service. Install this alpha, open Coach and select Test this phone. Keep the app in the foreground. Record first text, full reply time and sampled memory from both runs. Try Light and Auto under similar conditions.
+2. In Practice, verify that the ticket can be activated while text is arriving. Disable automatic tips and ensure the ticket appears without a model request. Request a tip manually.
+3. Apply a two-minute limit to a nonessential app and enable Stillday Alpha limits after reading the disclosure. Use that app continuously until the cover appears. Activate a one-minute ticket. Verify expiry and the emergency exit.
+4. Try screen off and unlock, a quiet period and a Pomodoro break. Compare Android battery statistics over several similar days. Do not run both monitoring services together.
+5. The earlier verification-0.1.0 folder is historical evidence from the original test build. Its screenshots and results should not be treated as test coverage for this release.
 
-## Emulator coaching timeout
+## Release install
 
-During a second check-in the app's private model process mapped the GGUF file. At one observation its process RSS was 395,992 KiB. This was a single sample in software emulation and is neither peak memory nor a phone benchmark. Generation did not complete before the 45-second timeout. The app showed its labelled fallback tip and retained a usable ticket. See screens/answer.png. No generated Android response was verified. The emulator used software CPU translation on an x86_64 Android 11 image. A real 8 GB ARM64 device is needed to evaluate the intended experience.
+Android 11 x86_64 accepted the exact signed release APK. The cold-start activity reported success. The dashboard rendered with the setup action and status icons visible. Navigation to Coach loaded the new performance controls. Screenshots are direct emulator captures.
+
+The installed release opened Coach → Test this phone. I selected Light and started the benchmark. The service launched, the screen showed progress and the first run reached the 45-second limit without returning text. The model process closed and the app exposed Run again. The second run did not start. See running.png and tested.png. The initial timeout remains unresolved on this emulator. No end-to-end inference success, thermal data or battery measurement on ARM is claimed.

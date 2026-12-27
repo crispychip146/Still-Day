@@ -1,2 +1,2 @@
-9c664bdc1db81399d5e56aade4df1ceea11cced05a5e0ff9835c6aea9099918d  Stillday/app/src/main/jniLibs/arm64-v8a/libstill.so
-70631b1b4fe26cbe8f79a0bf9e4b5f1e2c99278712f68fb3ddfdfff4ddfd51d3  Stillday/app/src/main/jniLibs/x86_64/libstill.so
+570aff6b434f58ac66a2c8b2c1efecde34fc0347d71bebec58ad331c58f47ef4  Stillday/app/src/main/jniLibs/arm64-v8a/libstill.so
+6764ffff88ed858f5be272990b6b675b58908fcd3cb1b093fb0cf422fc6a965a  Stillday/app/src/main/jniLibs/x86_64/libstill.so

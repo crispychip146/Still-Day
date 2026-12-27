@@ -6,14 +6,19 @@ Verified using v3.1 scheme (APK Signature Scheme v3.1): false
 Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
-Aligned
+Aligned 16 KB native and 32 B data
+package: name='app.stillday.alpha' versionCode='2' versionName='0.2.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
 sdkVersion:'30'
 targetSdkVersion:'35'
 launchable-activity: name='app.stillday.MainActivity'  label='' icon=''
 native-code: 'arm64-v8a' 'x86_64'
-package: app.stillday
-permission: app.stillday.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-uses-permission: name='app.stillday.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
-3d10b6ab8fc91a919534b9558e266255aca0bbc7f6d015963599aa9e74e05b1d  -
-2f49a7b1360e2fe1d050b80baba66ae546e044a7938d947a957bad21e8f1e81f  /mnt/data/Stillday-0.1.0.apk
-232102242
+package: app.stillday.alpha
+permission: app.stillday.alpha.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.stillday.alpha.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+3e86b7326ebad2a04b593a98271b9410aed40e227921131669f5d0dcd513767b  /mnt/data/Stillday-0.2.0.apk
+231958888
+Verified GGUF checksum. APK offset 12521408
+Verified both native libraries
+30 15 181 287 410 1 Try setting a timer for 20 minutes before bed to reduce screen time.
+30 15 0 90 199 1 Try setting a timer for 20 minutes before bed to reduce screen time.
+

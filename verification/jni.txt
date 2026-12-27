@@ -1,0 +1,2 @@
+[30, 15, 333, 427, 544, 1] callbacks=5 output=Try setting a timer for 20 minutes before bed to reduce screen time.
+[30, 15, 0, 79, 196, 1] callbacks=5 output=Try setting a timer for 20 minutes before bed to reduce screen time.

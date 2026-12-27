@@ -54,3 +54,18 @@ fun brief(ms:Long):String {
     val m=ms/MIN
     return when {m>=60 -> "${m/60}h ${m%60}m"; m>0 -> "${m}m"; else -> "${ms/1000}s"}
 }
+
+// 0 means there is no timer to schedule. The next window or unlock event restarts it.
+fun monitorDelay(active:Boolean,visibleCountdown:Boolean,nextMinute:Long,deadlines:List<Long>):Long {
+    if(!active)return 0L
+    val maxDelay=if(visibleCountdown)1000L else 10000L
+    return minOf(maxDelay,nextMinute,deadlines.filter{it>0}.minOrNull()?:Long.MAX_VALUE).coerceAtLeast(32L)
+}
+fun threadCount(mode:Int,saver:Boolean,heat:Int,cpus:Int):Int{
+    val wanted=when{
+        saver || heat>=2 || mode==1 -> 2
+        mode==2 -> 4
+        else -> 3
+    }
+    return minOf(wanted,cpus.coerceAtLeast(1))
+}

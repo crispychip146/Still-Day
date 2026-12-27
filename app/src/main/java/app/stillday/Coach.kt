@@ -41,6 +41,11 @@ import androidx.compose.ui.platform.LocalFocusManager
             Act("Chat with Rowan"){go("Chat")}
             Act("Practice a check-in",true){go("Practice")}
         }
+        Tile(Modifier.clickable{go("Engine")}){
+            PairRow{K("Local AI");Spacer(Modifier.weight(1f));P("Settings  ›",leaf)}
+            H("Test this phone",22)
+            P("Check reply speed, memory and processor settings.")
+        }
         H("Personality",23)
         voices.chunked(2).forEachIndexed{r,pair->
             PairRow{pair.forEachIndexed{j,v->val n=r*2+j;Tag(v,s.style==n,Modifier.weight(1f)){s.save{putInt("style",n)}}}}
@@ -65,6 +70,9 @@ import androidx.compose.ui.platform.LocalFocusManager
     val scroll=rememberScrollState()
     var text by remember{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
+    var active by remember{mutableStateOf<Job?>(null)}
+    var stream by remember{mutableStateOf(Progress(""))}
+    var timing by remember{mutableStateOf("")}
     LaunchedEffect(messages.size,busy,scroll.maxValue){scroll.scrollTo(scroll.maxValue)}
     Column(Modifier.fillMaxSize().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         PairRow{Tag("‹  Back",false){back()};H("Rowan",26);Spacer(Modifier.weight(1f));K("Local AI")}
@@ -75,16 +83,19 @@ import androidx.compose.ui.platform.LocalFocusManager
                 if(user)Text(msg,Modifier.align(Alignment.End).clip(round).background(leaf).padding(16.dp),color=pine)
                 else Tile{P(msg,milk,16)}
             }
-            if(busy)P("Thinking on this device…",apricot)
+            if(busy)Tile{P(stream.stage,apricot);if(stream.text.isNotBlank())P(stream.text,milk,16)}
+            else if(timing.isNotEmpty())P(timing,leaf)
         }
         OutlinedTextField(text,{text=it.take(340)},placeholder={Text("Ask about your habits…")},maxLines=4,modifier=Modifier.fillMaxWidth(),shape=round)
-        Act(if(busy)"Thinking…" else "Send",enabled=text.isNotBlank() && !busy){
+        if(busy)Act("Stop reply",true){active?.cancel();busy=false;timing="Reply stopped"}
+        else Act("Send",enabled=text.isNotBlank()){
             focus.clearFocus()
             val prev=messages.takeLast(2).joinToString(" "){it.second}
             val q=text.trim();text="";busy=true;messages.add(true to q)
-            scope.launch{
-                val msg=s.ask(q,prev)
-                messages.add(false to (msg?:"The local model couldn’t reply. Check that you have 250 MB free, then try again."))
+            active=scope.launch{
+                val msg=s.ask(q,prev){stream=it}
+                timing=msg.reading?.let{"First text  ${it.first} ms   ·   ${it.threads} threads"}?:msg.problem.orEmpty()
+                messages.add(false to msg.text.ifBlank{"I couldn’t finish that reply. You can try again."})
                 busy=false
             }
         }
@@ -124,9 +135,15 @@ import androidx.compose.ui.platform.LocalFocusManager
     var wait by remember{mutableLongStateOf(0L)}
     var tip by remember{mutableStateOf<String?>(null)}
     var done by remember{mutableStateOf("")}
-    LaunchedEffect(submitted){
-        if(submitted)tip=s.ask("I want to open $title for $mins minutes because $reason. Suggest one way to stay on track.")
-            ?:"Local AI unavailable. Try closing the app as soon as you’ve finished your intended task."
+    var requestTip by remember{mutableStateOf(false)}
+    var stream by remember{mutableStateOf(Progress(""))}
+    var note by remember{mutableStateOf("")}
+    LaunchedEffect(submitted,requestTip,done){
+        if(submitted && requestTip && done.isBlank()){
+            val msg=s.ask("I want to $reason on $title. How can I stay focused?",brief=true){stream=it}
+            note=msg.problem.orEmpty()
+            tip=msg.text.ifBlank{if(task)"Finish your task and close $title before checking anything else." else "When the timer ends, put the phone down and stretch."}
+        }
     }
     Stack{
         Head(if(practice)"Practice" else "Check in",back)
@@ -150,6 +167,8 @@ import androidx.compose.ui.platform.LocalFocusManager
                 P("Up to $cap min available. Your reason stays here. AI advice is optional and won’t change access.")
                 Act("Review my pass",enabled=reason.trim().length>=3 && mins<=cap){
                     focus.clearFocus();submitted=true
+                    stream=Progress("");note=""
+                    requestTip=s.p.getBoolean("auto",true)
                     wait=SystemClock.elapsedRealtime()+if(task)0 else s.level*5000L
                 }
                 Act("Hold for 5 minutes",true){
@@ -158,14 +177,19 @@ import androidx.compose.ui.platform.LocalFocusManager
             }
             else->{
                 val left=wait-SystemClock.elapsedRealtime().also{s.time}
-                Tile{K("Rowan  ·  Local AI");P(tip?:"Thinking on your device…",milk,16)}
+                if(!requestTip)Act("Ask Rowan for a tip",true){requestTip=true}
+                else Tile{
+                    K(if(note.isNotEmpty())"Check-in  ·  $note" else "Rowan  ·  Local AI")
+                    P(tip?:stream.text.ifBlank{stream.stage},milk,16)
+                    if(tip==null)LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
                 if(left>0)H("Take a moment  "+clock(left),24)
                 else Ticket(mins,practice){
                     if(practice)done="Pass activated."
                     else if(s.grant(pkg,mins))launch() else back()
                 }
                 if(left<=0)P("The countdown starts when you activate your pass, even if you leave the app.")
-                Act("Change request",true){submitted=false;tip=null}
+                Act("Change request",true){submitted=false;tip=null;requestTip=false}
             }
         }
         if(!practice && state!=Block.OPEN){
@@ -179,7 +203,7 @@ import androidx.compose.ui.platform.LocalFocusManager
     var license by remember{mutableStateOf("")}
     var confirm by remember{mutableStateOf(false)}
     Stack{
-        Head("Stillday",back);K("0.1.0  ·  Early test build",apricot)
+        Head("Stillday",back);K("0.2.0  ·  Early test build",apricot)
         P("English coaching runs offline with LiquidAI LFM2.5-350M QAD Q4_0 and llama.cpp. Model responses may be wrong. All timers and passes follow your settings.")
         P("Rules and your saved goal stay in private app storage. Daily statistics are kept for up to 31 calendar days, cleaned on launch. Chats and reasons are temporary. No accounts, ads or uploads.")
         P("App detection is best effort. Split screen, system windows and some phone settings can interrupt monitoring. This is a self-control tool. You can always turn it off.")

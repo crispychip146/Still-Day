@@ -24,11 +24,25 @@ class Watch:AccessibilityService(){
         override fun onReceive(context:Context,intent:Intent){
             sleeping=intent.action==Intent.ACTION_SCREEN_OFF
             last=SystemClock.elapsedRealtime()
-            if(sleeping){store.flush();hide()} else tick()
+            handler.removeCallbacks(pulse)
+            if(sleeping){store.flush();hide()} else pulse.run()
         }
     }
     private val pulse=object:Runnable{
-        override fun run(){tick();handler.postDelayed(this,if(current.isEmpty())2500 else 1000)}
+        override fun run(){
+            handler.removeCallbacks(this)
+            if(current.isEmpty() || sleeping)return
+            tick()
+            val r=store.rule(current)?:return
+            val reason=store.state(current)
+            val limit=r.minutes*MIN-r.spent(current,store::used)
+            val session=store.session()
+            val delay=monitorDelay(store.enabled && !sleeping,
+                reason==Block.HOLD || reason==Block.FOCUS, MIN-System.currentTimeMillis()%MIN,
+                listOf(limit,store.left("hold",current),store.left("pass",current),
+                    store.left("rescue",current),if(!store.paused)session?.left?:0L else 0L))
+            if(delay>0)handler.postDelayed(this,delay)
+        }
     }
     override fun onServiceConnected(){
         store.connected=true
@@ -36,7 +50,7 @@ class Watch:AccessibilityService(){
         if(Build.VERSION.SDK_INT>=33)registerReceiver(screen,filter,RECEIVER_NOT_EXPORTED) else registerReceiver(screen,filter)
         handler.removeCallbacks(pulse);pulse.run()
     }
-    override fun onInterrupt(){hide();current=""}
+    override fun onInterrupt(){handler.removeCallbacks(pulse);store.flush();hide();current=""}
     override fun onDestroy(){
         handler.removeCallbacks(pulse);store.flush();hide();store.connected=false
         runCatching{unregisterReceiver(screen)}
@@ -47,11 +61,13 @@ class Watch:AccessibilityService(){
         val pkg=event.packageName?.toString()?:return
         if(pkg==packageName && cover!=null && event.className?.toString()!=MainActivity::class.java.name)return
         if(pkg==current)return
+        if(current.isEmpty() && (!store.enabled || store.rule(pkg)==null))return
+        handler.removeCallbacks(pulse)
         tick(false);store.flush()
         hide()
         current=if(store.enabled && store.rule(pkg)!=null)pkg else ""
         last=SystemClock.elapsedRealtime()
-        tick()
+        pulse.run()
     }
     private fun hide(){
         cover?.let{runCatching{wm.removeViewImmediate(it)}}
@@ -59,7 +75,7 @@ class Watch:AccessibilityService(){
     }
     private fun tick(render:Boolean=true){
         val now=SystemClock.elapsedRealtime()
-        val delta=(now-last).coerceIn(0,4000)
+        val delta=(now-last).coerceIn(0,12000)
         last=now
         store.finish()
         if(!store.enabled || store.rule(current)==null){store.flush();current="";hide();return}
@@ -83,7 +99,7 @@ class Watch:AccessibilityService(){
         }
     }
     private fun leave(intent:Intent){
-        hide();current=""
+        handler.removeCallbacks(pulse);hide();current=""
         runCatching{startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}
     }
     private fun show(pkg:String){
@@ -112,7 +128,7 @@ class Watch:AccessibilityService(){
         }
         line("Return home",16f){leave(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))}
         line("Emergency access  ·  5 min",14f,0xffefbd91){
-            store.deadline("rescue",pkg,5);store.add("rescues");hide();last=SystemClock.elapsedRealtime()
+            store.deadline("rescue",pkg,5);store.add("rescues");hide();last=SystemClock.elapsedRealtime();pulse.run()
         }
         val container=ScrollView(this).apply{isFillViewport=true;addView(layout)}
         wm.addView(container,WindowManager.LayoutParams(-1,-1,WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,

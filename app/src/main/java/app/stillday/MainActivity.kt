@@ -38,6 +38,7 @@ class MainActivity:ComponentActivity(){
         request=i.getStringExtra("check")?.takeIf{store.rule(it)!=null}
         i.removeExtra("check")
     }
+    override fun onStop(){CoachEngine.release();super.onStop()}
     override fun onNewIntent(intent:Intent){super.onNewIntent(intent);handle(intent)}
     override fun onCreate(state:Bundle?){
         super.onCreate(state)
@@ -50,12 +51,14 @@ class MainActivity:ComponentActivity(){
                     Surface(color=pine){
                         Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding()){
                             var now by remember{mutableLongStateOf(System.currentTimeMillis())}
-                            LaunchedEffect(Unit){
+                            var page by rememberSaveable{mutableStateOf("Today")}
+                            LaunchedEffect(page,store.revision){
                                 lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){
-                                    while(true){store.finish();now=System.currentTimeMillis();store.time=now;delay(1000)}
+                                    while(true){store.finish();now=System.currentTimeMillis();store.time=now
+                                        val live=page=="Check" || page=="Limits" || (store.running && !store.paused)
+                                        delay(if(live)1000L else MIN-now%MIN)}
                                 }
                             }
-                            var page by rememberSaveable{mutableStateOf("Today")}
                             var tab by rememberSaveable{mutableStateOf("Today")}
                             var editing by rememberSaveable{mutableStateOf("")}
                             var pkg by rememberSaveable{mutableStateOf("")}
@@ -119,6 +122,7 @@ class MainActivity:ComponentActivity(){
         "Focus" -> Focus(now,rev,back)
         "Check" -> CheckIn(pkg,now,rev,back,launch)
         "Chat" -> Chat(back)
+        "Engine" -> EngineScreen(back)
         "About" -> About(back)
     }
 }

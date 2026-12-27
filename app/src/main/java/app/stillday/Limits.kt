@@ -85,7 +85,7 @@ fun time(n:Int)=String.format(Locale.US,"%02d:%02d",n/60,n%60)
         if(s.enabled && s.connected){
             Act("Pause monitoring"){s.save{putBoolean("enabled",false)}}
         }else{
-            P("After agreeing, select Stillday limits in Accessibility settings and enable the service.")
+            P("Pause the original Stillday service first if it’s running. After agreeing, select Stillday Alpha limits in Accessibility settings and enable the service.")
             Act("Agree and enable"){
                 s.save{putBoolean("enabled",true)}
                 if(!s.connected)settings() else back()

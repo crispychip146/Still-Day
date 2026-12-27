@@ -1,0 +1,11 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=app.stillday.alpha/app.stillday.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.stillday.alpha/app.stillday.MainActivity
+TotalTime: 7524
+WaitTime: 7638
+Complete
+  mCurrentFocus=Window{fb42067 u0 Application Not Responding: com.android.systemui}
+  mCurrentFocus=Window{e3df732 u0 app.stillday.alpha/app.stillday.MainActivity}
